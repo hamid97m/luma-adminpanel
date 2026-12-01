@@ -94,8 +94,7 @@ export default function PhotoChecks() {
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">AI Photo Checks</h1>
         <p className="text-sm text-slate-500 mt-1">
-          DeepSeek reviews the main photo of every user after sign-up and whenever their main photo changes.
-          Rejected profiles are paused until a new photo is uploaded.
+          DeepSeek reviews every photo of every user after sign-up and whenever a photo is added or replaced. A rejected main photo pauses the account (all photos deleted) until a new photo is uploaded; a rejected extra photo is removed on its own (extras may hide the face).
         </p>
       </div>
 
