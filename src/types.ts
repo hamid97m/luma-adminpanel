@@ -91,6 +91,10 @@ export interface UserDetail {
   devices: Device[]
   deletionReasons: { reason: string | null; note: string | null; createdAt: string }[]
   genderFlag?: GenderFlagEvidence | null
+  /** Set while the user is blocked until they pass a face check. */
+  faceVerificationRequiredAt?: string | null
+  faceVerifiedAt?: string | null
+  faceVerificationLatest?: FaceVerificationAttempt | null
 }
 
 export interface Device {
@@ -250,6 +254,8 @@ export interface ModerationConfig {
   photoReportThreshold: number
   reportAiMode: ReportAiMode
   reportSuspendDays: number
+  /** Face check as a signup step (before the profile photo). Default on. */
+  faceVerifySignup?: boolean
 }
 
 export interface PhotoCheckStats {
@@ -619,4 +625,47 @@ export interface GenderFlagItem extends GenderFlagEvidence {
     bannedAt: string | null
     pausedAt: string | null
   }
+}
+
+export type FaceVerificationStatus = 'pending_photos' | 'passed' | 'review' | 'approved' | 'rejected'
+export type FaceVerificationSource = 'admin' | 'signup'
+
+/**
+ * One face-verification attempt. Selfies are kept privately for 7 days; the URLs are
+ * short-lived signed URLs, null once the files were deleted.
+ */
+export interface FaceVerificationAttempt {
+  id: string
+  status: FaceVerificationStatus
+  /** admin = an admin required it; signup = taken during the signup step. */
+  source?: FaceVerificationSource
+  /** max cosine(front selfie, profile faces); pass threshold 0.40 (FACE_MATCH_PASS). */
+  profileMatch: number | null
+  /** min cosine(front, left/right selfie); minimum 0.20 (FACE_SELF_MIN). */
+  selfConsistency: number | null
+  yawFront?: number | null
+  yawLeft?: number | null
+  yawRight?: number | null
+  frontUrl: string | null
+  leftUrl: string | null
+  rightUrl: string | null
+  /** e.g. 'engine_unavailable', 'no_profile_face'. */
+  error: string | null
+  decidedAt?: string | null
+  createdAt: string
+}
+
+export interface FaceVerificationItem extends FaceVerificationAttempt {
+  user: {
+    id: string
+    name: string
+    gender: string
+    /** Public URL of the user's current main profile photo, null when none. */
+    photoUrl: string | null
+  }
+}
+
+export interface FaceVerificationList {
+  items: FaceVerificationItem[]
+  total: number
 }

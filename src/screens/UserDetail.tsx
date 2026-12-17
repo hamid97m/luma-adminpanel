@@ -15,6 +15,7 @@ import UserLikesCard from '../components/UserLikesCard'
 import UserTextChecksCard from '../components/UserTextChecksCard'
 import GenderFlagActions from '../components/GenderFlagActions'
 import { genderLabel } from '../utils/genderFlags'
+import { FaceImages, FaceScores, FaceSourceBadge, FaceStatusBadge } from '../components/FaceVerificationBits'
 import { MessageButtonEditor, buildButton, emptyButtonDraft, type ButtonDraft } from '../components/MessageButtonEditor'
 
 const BOT_STATUS_LABEL: Record<string, string> = {
@@ -100,6 +101,25 @@ export default function UserDetail() {
       load()
     } catch {
       setActionError(`${verb} failed`)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function toggleFaceRequirement() {
+    if (!data || !id) return
+    const required = Boolean(data.faceVerificationRequiredAt)
+    const ok = window.confirm(required
+      ? `Cancel the face verification requirement for ${data.user.name}? They are unblocked right away.`
+      : `Require face verification from ${data.user.name}?\n\nThey will be blocked from using the app until they take three live selfies that match their profile photos (or you approve the attempt). They get a bot message / push about it.`)
+    if (!ok) return
+    setActionError('')
+    setBusy(true)
+    try {
+      await (required ? api.users.cancelFaceVerification(id) : api.users.requireFaceVerification(id))
+      load()
+    } catch {
+      setActionError(required ? 'Cancel requirement failed' : 'Require face verification failed')
     } finally {
       setBusy(false)
     }
@@ -283,6 +303,47 @@ export default function UserDetail() {
         <Field label="Interests" value={user.interests.join(', ') || null} />
         <Field label="Icebreaker" value={user.icebreakerPrompt ? `${user.icebreakerPrompt} — ${user.icebreakerAnswer ?? ''}` : null} />
         <Field label="Bot PMs allowed" value={user.allowsWriteToPm === null ? '—' : String(user.allowsWriteToPm)} />
+      </div>
+
+      <div className="bg-white rounded-xl shadow-sm p-4 space-y-3">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-sm font-medium text-slate-600">Face verification</h2>
+          <button
+            onClick={toggleFaceRequirement}
+            disabled={busy}
+            className={`rounded-lg px-4 py-2 text-sm text-white disabled:opacity-50 ${data.faceVerificationRequiredAt ? 'bg-emerald-600' : 'bg-amber-600'}`}
+          >
+            {data.faceVerificationRequiredAt ? 'Cancel requirement' : 'Require face verification'}
+          </button>
+        </div>
+        <p className="text-sm text-slate-800">
+          {data.faceVerificationRequiredAt ? (
+            <span className="text-amber-700">
+              Required since {new Date(data.faceVerificationRequiredAt).toLocaleString()} — user is blocked until they pass
+            </span>
+          ) : data.faceVerifiedAt ? (
+            <span className="text-green-700">Verified at {new Date(data.faceVerifiedAt).toLocaleString()}</span>
+          ) : (
+            <span className="text-slate-500">Not required · never verified</span>
+          )}
+          {data.faceVerificationRequiredAt && data.faceVerifiedAt && (
+            <span className="text-xs text-slate-400"> · last verified {new Date(data.faceVerifiedAt).toLocaleString()}</span>
+          )}
+        </p>
+        {data.faceVerificationLatest && (
+          <div className="flex flex-col md:flex-row md:items-center gap-4 rounded-lg border border-slate-100 p-3">
+            <FaceImages profileUrl={user.photos[0]} attempt={data.faceVerificationLatest} size="w-20 h-20" />
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-xs text-slate-400">
+                Latest attempt · {new Date(data.faceVerificationLatest.createdAt).toLocaleString()}
+                <FaceStatusBadge status={data.faceVerificationLatest.status} />
+                <FaceSourceBadge source={data.faceVerificationLatest.source} />
+              </div>
+              <FaceScores attempt={data.faceVerificationLatest} />
+            </div>
+          </div>
+        )}
+        <p className="text-xs text-slate-400">Selfies are kept privately for 7 days, then deleted automatically. Review attempts in Face checks.</p>
       </div>
 
       <UserTextChecksCard userId={user.id} />

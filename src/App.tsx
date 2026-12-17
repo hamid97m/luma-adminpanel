@@ -15,6 +15,7 @@ import ReportAiChecks from './screens/ReportAiChecks'
 import PhotoChecks from './screens/PhotoChecks'
 import TextChecks from './screens/TextChecks'
 import GenderReview from './screens/GenderReview'
+import FaceVerifications from './screens/FaceVerifications'
 import Support from './screens/Support'
 import SupportDetail from './screens/SupportDetail'
 import Gifts from './screens/Gifts'
@@ -51,6 +52,7 @@ export default function App() {
           <Route path="/photo-checks" element={<PhotoChecks />} />
           <Route path="/text-checks" element={<TextChecks />} />
           <Route path="/gender-review" element={<GenderReview />} />
+          <Route path="/face-verifications" element={<FaceVerifications />} />
           <Route path="/support" element={<Support />} />
           <Route path="/support/:id" element={<SupportDetail />} />
           <Route path="/gifts" element={<Gifts />} />

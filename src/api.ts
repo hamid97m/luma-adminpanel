@@ -1,5 +1,5 @@
 import type {
-  AskFriendStats, Broadcast, BroadcastFilters, ChatListItem, ChatMessage, ChatTranscript, DeletionReasons, FakeLikerConfig, FakeLikerFake, FakeLikerRun, FakeLikerRunStats, FakeLikerStats,
+  AskFriendStats, Broadcast, BroadcastFilters, ChatListItem, ChatMessage, ChatTranscript, DeletionReasons, FakeLikerConfig, FakeLikerFake, FakeLikerRun, FakeLikerRunStats, FakeLikerStats, FaceVerificationList, FaceVerificationSource, FaceVerificationStatus,
   GenderFlagItem, GiftBalance, GiftConfig, GiftTransaction, JoinTagList, MessageButton, ModerationConfig, NewSeedUser, Paginated, PhotoCheckItem, PhotoCheckStats, TextCheckField, TextCheckItem, TextCheckStats,
   PurchaseMessageConfig, PurchaseMessageTranslations,
   PremiumConfig, PremiumPlan, PremiumPlanInput, PremiumTransaction,
@@ -100,6 +100,11 @@ export const api = {
     // No body on purpose — request() must not send Content-Type: application/json here.
     pause: (id: string) => request<{ ok: boolean }>(`/users/${id}/pause`, { method: 'POST' }),
     unpause: (id: string) => request<{ ok: boolean }>(`/users/${id}/unpause`, { method: 'POST' }),
+    // No body on purpose — request() must not send Content-Type: application/json here.
+    requireFaceVerification: (id: string) =>
+      request<{ ok: boolean }>(`/users/${id}/face-verification`, { method: 'POST' }),
+    cancelFaceVerification: (id: string) =>
+      request<{ ok: boolean }>(`/users/${id}/face-verification`, { method: 'DELETE' }),
     grantPremium: (id: string, days: number) =>
       request<{ premiumUntil: string }>(`/users/${id}/premium/grant`, {
         method: 'POST', body: JSON.stringify({ days }),
@@ -158,6 +163,24 @@ export const api = {
       qs.set('page', String(params.page ?? 1))
       return request<Paginated<PhotoCheckItem>>(`/photo-checks?${qs}`)
     },
+  },
+  faceVerifications: {
+    list: (params: {
+      status?: FaceVerificationStatus | 'all'
+      source?: FaceVerificationSource | 'all'
+      limit?: number
+      offset?: number
+    }) => {
+      const qs = new URLSearchParams()
+      if (params.status) qs.set('status', params.status)
+      if (params.source && params.source !== 'all') qs.set('source', params.source)
+      if (params.limit != null) qs.set('limit', String(params.limit))
+      if (params.offset != null) qs.set('offset', String(params.offset))
+      return request<FaceVerificationList>(`/face-verifications?${qs}`)
+    },
+    // No body on purpose — request() must not send Content-Type: application/json here.
+    approve: (id: string) => request<{ ok: boolean }>(`/face-verifications/${id}/approve`, { method: 'POST' }),
+    reject: (id: string) => request<{ ok: boolean }>(`/face-verifications/${id}/reject`, { method: 'POST' }),
   },
   genderFlags: {
     list: (page = 1) => request<Paginated<GenderFlagItem>>(`/gender-flags?page=${page}`),

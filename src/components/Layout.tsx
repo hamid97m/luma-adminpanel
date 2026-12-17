@@ -13,6 +13,7 @@ const links = [
   { to: '/photo-checks', label: 'AI Photo Checks' },
   { to: '/text-checks', label: 'AI Text Checks' },
   { to: '/gender-review', label: 'Gender Review' },
+  { to: '/face-verifications', label: 'Face checks' },
   { to: '/support', label: 'Support' },
   { to: '/gifts', label: 'Gifts' },
   { to: '/premium', label: 'Premium' },
