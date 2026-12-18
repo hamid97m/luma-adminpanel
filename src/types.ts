@@ -628,7 +628,7 @@ export interface GenderFlagItem extends GenderFlagEvidence {
 }
 
 export type FaceVerificationStatus = 'pending_photos' | 'passed' | 'review' | 'approved' | 'rejected'
-export type FaceVerificationSource = 'admin' | 'signup'
+export type FaceVerificationSource = 'admin' | 'signup' | 'self'
 
 /**
  * One face-verification attempt. Selfies are kept privately for 7 days; the URLs are

@@ -97,8 +97,8 @@ export default function FaceVerifications() {
 
   async function decide(item: FaceVerificationItem, action: 'approve' | 'reject') {
     if (action === 'reject' && !window.confirm(
-      item.source === 'signup'
-        ? `Reject the signup face check of ${item.user.name || 'this user'}? They will be blocked until they retake the face check.`
+      item.source !== 'admin'
+        ? `Reject the ${item.source === 'self' ? 'voluntary' : 'signup'} face check of ${item.user.name || 'this user'}? They will be blocked until they retake the face check.`
         : `Reject the face check of ${item.user.name || 'this user'}? They stay blocked and are asked to retake the selfies.`,
     )) return
     setActionError('')
@@ -160,6 +160,7 @@ export default function FaceVerifications() {
           <option value="all">All sources</option>
           <option value="signup">Signup</option>
           <option value="admin">Admin-required</option>
+          <option value="self">Self (badge)</option>
         </select>
       </div>
 

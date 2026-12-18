@@ -17,9 +17,11 @@ export function FaceSourceBadge({ source }: { source: FaceVerificationSource | u
   if (!source) return null
   return (
     <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
-      source === 'signup' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600'
+      source === 'signup' ? 'bg-indigo-100 text-indigo-700'
+        : source === 'self' ? 'bg-sky-100 text-sky-700'
+        : 'bg-slate-100 text-slate-600'
     }`}>
-      {source === 'signup' ? 'Signup' : 'Admin'}
+      {source === 'signup' ? 'Signup' : source === 'self' ? 'Self (badge)' : 'Admin'}
     </span>
   )
 }
