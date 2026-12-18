@@ -10,7 +10,7 @@ type Verdict = 'all' | 'approved' | 'rejected'
 
 const REASON_LABELS: Record<string, string> = {
   no_face: 'No visible face',
-  multiple_people: 'Several people',
+  multiple_people: 'Main person unclear',
   not_real_person: 'Not a real person',
   celebrity_or_stock: 'Celebrity / stock photo',
   nudity: 'Nudity',
