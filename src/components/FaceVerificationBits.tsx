@@ -27,6 +27,7 @@ export function FaceSourceBadge({ source }: { source: FaceVerificationSource | u
 const ERROR_LABELS: Record<string, string> = {
   engine_unavailable: 'Face engine unavailable — no scores computed',
   no_profile_face: 'No face found in the profile photos',
+  profile_mismatch: 'Clearly a different person than the profile photos (rejected automatically)',
 }
 
 export const faceErrorLabel = (code: string) => ERROR_LABELS[code] ?? code
